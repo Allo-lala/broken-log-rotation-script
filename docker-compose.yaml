@@ -1,0 +1,8 @@
+version: '3.8'
+
+services:
+  app:
+    build: .
+    command: bash solution.sh
+    volumes:
+      - .:/code

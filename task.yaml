@@ -1,0 +1,35 @@
+instruction: |
+  A buggy Bash script meant to rotate `app.log` is in `rotate_logs.sh`.
+  Fix it so it correctly renames `app.log` to `app.log.1`,
+  creates an empty `app.log` preserving permissions, and overwrites any existing `app.log.1`.
+author_email: allankyagulanyi8@gmail.com
+difficulty: medium
+tags: [bash, logs, bugfix]
+max_agent_timeout_sec: 180
+max_test_timeout_sec: 30
+test_cases:
+  - name: "Test Log Rotation"
+    setup: |
+      echo "Log entry 1" > app.log
+      echo "Log entry 2" >> app.log
+      chmod 644 app.log
+    test: |
+      bash rotate_logs.sh
+      if [ ! -f app.log.1 ]; then
+        echo "app.log.1 was not created"
+        exit 1
+      fi
+      if [ ! -f app.log ]; then
+        echo "app.log was not recreated"
+        exit 1
+      fi
+      if [ "$(cat app.log.1)" != "Log entry 1\nLog entry 2" ]; then
+        echo "app.log.1 does not contain the correct log entries"
+        exit 1
+      fi
+      if [ "$(stat -c %a app.log)" != "644" ]; then
+        echo "app.log does not have the correct permissions"
+        exit 1
+      fi
+    teardown: |
+      rm -f app.log app.log.1
